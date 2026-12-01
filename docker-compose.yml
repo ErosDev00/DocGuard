@@ -1,0 +1,25 @@
+# Démarrage : cp .env.example .env  (puis éditer les secrets)  &&  docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: docguard
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docguard"]
+      interval: 5s
+      retries: 10
+  app:
+    build: {context: ., dockerfile: docker/Dockerfile, args: {WITH_SPACY: "${WITH_SPACY:-1}"}}
+    restart: unless-stopped
+    depends_on: {db: {condition: service_healthy}}
+    env_file: .env
+    environment:
+      DOCGUARD_DATABASE_URL: postgresql+psycopg2://docguard:${POSTGRES_PASSWORD}@db:5432/docguard
+      DOCGUARD_STORAGE_DIR: /app/storage/files
+    ports: ["127.0.0.1:8000:8000"]   # exposez via un reverse proxy HTTPS (voir guide)
+    volumes: [appdata:/app/storage]
+volumes: {dbdata: {}, appdata: {}}

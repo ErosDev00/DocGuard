@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+storage/
+.env
+*.pyc
+.pytest_cache/
+
+# Environnements et fichiers sensibles
+backend/.venv/
+.secrets.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Fichiers temporaires et journaux
+*.log
+.coverage
